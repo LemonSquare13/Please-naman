@@ -1,0 +1,520 @@
+/* ============================================
+   LOCAL CHESS ARENA — chat-emote.css (Phase 49)
+   Merges chat styles from style.css + emote styles
+   from emote-system.css + emote-animations.css.
+
+   Includes:
+     - Chat drawer + toggle button + badge
+     - Emote toggle button + menu
+     - Emote popup notifications (top-right)
+     - Emote floating animation
+     - Emote drag ghost
+
+   Depends on: base.css (variables, keyframes)
+   ============================================ */
+
+/* ============ CHAT TOGGLE BUTTON ============ */
+.chat-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe08a 0%, var(--gold) 45%, #c9972a 100%);
+  color: #1a1305;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(212, 175, 55, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chat-toggle:active { transform: scale(0.92); }
+.chat-toggle-svg { width: 28px; height: 28px; display: block; }
+
+.chat-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  box-sizing: border-box;
+  text-align: center;
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  background: var(--red);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--bg-mid);
+}
+
+/* ============ CHAT DRAWER ============ */
+.chat-drawer {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 300px;
+  max-width: calc(100vw - 40px);
+  height: 400px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  z-index: 99;
+  transform: translateY(20px);
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+.chat-drawer.open {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.chat-header h3 {
+  font-size: 0.9rem;
+  color: var(--gold);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.chat-input-area {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  align-items: center;
+}
+.chat-input-area input[type="text"] {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.3);
+  color: white;
+  outline: none;
+}
+.chat-input-area button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--gold);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ============ EMOTE TOGGLE BUTTON ============ */
+#emoteBtn {
+  position: fixed !important;
+  bottom: 20px !important;
+  left: 20px !important;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 150 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s;
+}
+#emoteBtn:hover { transform: scale(1.1); }
+#emoteBtn:active { transform: scale(0.95); }
+
+/* ============ EMOTE FAN MENU (pamaypay) ============ */
+#emoteBtn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#emoteBtn.pressing { transform: scale(0.92); }
+
+/* container sits exactly on the button; emojis fan out from its center */
+#emoteMenu {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  width: 50px;
+  height: 50px;
+  z-index: 149;
+  pointer-events: none;
+  touch-action: none;
+}
+#emoteMenu.open { pointer-events: auto; }
+
+/* the folding-fan backdrop: quarter disc with slats */
+#emoteMenu::before {
+  content: '';
+  position: absolute;
+  left: 25px;
+  bottom: 25px;
+  width: 168px;
+  height: 168px;
+  border-radius: 0 100% 0 0;
+  transform-origin: 0 100%;
+  transform: scale(0) rotate(-45deg);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.2s;
+  background:
+    repeating-conic-gradient(from 0deg at 0% 100%,
+      rgba(212, 175, 55, 0.0) 0deg 1.4deg,
+      rgba(212, 175, 55, 0.5) 1.4deg 1.8deg,
+      rgba(212, 175, 55, 0.0) 1.8deg 18.5deg),
+    radial-gradient(circle at 0% 100%,
+      rgba(212, 175, 55, 0.05) 0,
+      rgba(212, 175, 55, 0.16) 100%);
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, transparent 0 22px, #000 24px);
+          mask-image: radial-gradient(circle at 0% 100%, transparent 0 22px, #000 24px);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+#emoteMenu.open::before { transform: scale(1) rotate(0deg); opacity: 1; }
+
+.emote-item {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  /* closed: tucked under the button */
+  opacity: 0;
+  transform: translate(0, 0) scale(0.3) rotate(-60deg);
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--d, 0ms),
+              opacity 0.2s ease var(--d, 0ms),
+              box-shadow 0.15s, border-color 0.15s, background 0.15s;
+}
+#emoteMenu.open .emote-item {
+  opacity: 1;
+  transform: translate(var(--tx), var(--ty)) scale(1) rotate(0deg);
+}
+/* emoji under the finger */
+#emoteMenu.open .emote-item.hover {
+  transform: translate(var(--tx), var(--ty)) scale(1.45);
+  background: rgba(212, 175, 55, 0.22);
+  border-color: #fff3b0;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.45), 0 10px 22px rgba(0, 0, 0, 0.7);
+  z-index: 2;
+  transition-delay: 0ms;
+}
+#emoteMenu.open .emote-item.picked {
+  animation: emotePicked 0.3s ease-out;
+}
+@keyframes emotePicked {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(1.8); }
+  100% { filter: brightness(1); }
+}
+
+/* ============ EMOTE POPUP CONTAINER (top-right) ============ */
+.emote-popup-container {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 500;
+  pointer-events: none;
+  max-width: 250px;
+}
+
+.emote-popup {
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-right: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  animation: emoteSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+.emote-popup .popup-sender {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.emote-popup .popup-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+.emote-popup.exit {
+  animation: emoteSlideOut 0.3s ease forwards;
+}
+
+@keyframes emoteSlideIn {
+  0%   { opacity: 0; transform: translateX(30px) scale(0.9); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes emoteSlideOut {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(30px) scale(0.9); }
+}
+
+/* ============ EMOTE FLOATING ANIMATION ============ */
+.floating-emote {
+  position: absolute;
+  font-size: 4rem;
+  animation: popUpFloat 2.5s ease-out forwards;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.6));
+}
+@keyframes popUpFloat {
+  0%   { transform: scale(0) translateY(0);         opacity: 0; }
+  15%  { transform: scale(1.2) translateY(-20px);   opacity: 1; }
+  30%  { transform: scale(1) translateY(-40px); }
+  80%  { transform: scale(1) translateY(-80px);     opacity: 1; }
+  100% { transform: scale(0.8) translateY(-100px);  opacity: 0; }
+}
+
+/* ============ EMOTE DRAG GHOST ============ */
+.emote-drag-ghost {
+  position: fixed;
+  font-size: 4rem;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%) scale(1.2);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8));
+}
+
+
+
+/* ============================================
+   FIX (Feature G): CHAT TYPING INDICATOR
+   ============================================ */
+.chat-typing-indicator {
+  padding: 5px 12px;
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--gold);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.15);
+  animation: typingFade 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-typing-indicator::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: typingPulse 1s ease-in-out infinite;
+}
+@keyframes typingFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes typingPulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.85); }
+  50%      { opacity: 1;   transform: scale(1); }
+}
+
+/* ============================================
+   FIX (Mobile): chat input pushed the Send button out of the drawer
+   ============================================ */
+.chat-input-area input[type="text"] { min-width: 0; }
+.chat-input-area button { flex-shrink: 0; }
+.chat-drawer { box-sizing: border-box; overflow: hidden; }
+@media (max-width: 600px) {
+  .chat-drawer {
+    width: auto;
+    max-width: none;
+    left: 12px;
+    right: 12px;
+    height: min(400px, calc(100dvh - 160px));
+  }
+}
+
+/* ============================================
+   POPUP STACK (max 3 visible, scrollable, hold to read)
+   ============================================ */
+.popup-stack {
+  pointer-events: auto !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 4px 2px;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+.popup-stack::-webkit-scrollbar { width: 4px; }
+.popup-stack::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+.popup-stack > * { flex-shrink: 0; }
+.popup-stack .chat-popup,
+.popup-stack .emote-popup { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7); }
+
+.popup-sender.clickable,
+.chat-sender.clickable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* ============ CHAT MESSAGES (clickable name + muted indicator) ============ */
+.chat-msg { padding: 6px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.04); }
+.chat-msg.mine { background: rgba(212, 175, 55, 0.1); }
+.chat-msg .chat-sender { color: var(--gold); font-weight: bold; font-size: 0.75rem; }
+.chat-msg .chat-text { word-wrap: break-word; }
+.chat-msg .muted-tag {
+  display: none;
+  margin-left: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--red);
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  padding: 0 6px;
+  vertical-align: middle;
+}
+.chat-msg.is-muted .muted-tag { display: inline-block; }
+.chat-msg.is-muted .chat-text { opacity: 0.5; font-style: italic; }
+
+.chat-header-actions { display: flex; gap: 6px; align-items: center; }
+
+/* ============ NOTIFICATION PANEL (opened from the bell in the chat header only) ============ */
+/* round SVG icon buttons (chat header + notification panel) */
+.chat-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chat-icon-btn svg {
+  width: 18px; height: 18px; display: block;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.chat-icon-btn:hover { background: rgba(212, 175, 55, 0.16); border-color: var(--gold); }
+.chat-icon-btn:active { transform: scale(0.9); }
+#chatCloseBtn, #notifCloseBtn { color: #ff8b8b; border-color: rgba(239, 68, 68, 0.4); }
+#chatCloseBtn:hover, #notifCloseBtn:hover { background: rgba(239, 68, 68, 0.18); border-color: var(--red); }
+.chat-icon-btn.off { color: var(--text-muted); border-color: rgba(239, 68, 68, 0.5); }
+.chat-header-actions { gap: 8px; }
+.notif-title-ico { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+.notif-title-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body.on-login #notifPanel,
+body.is-guest #notifPanel { display: none !important; }
+
+.notif-panel {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 76px); /* up near the top, below the header */
+  right: 12px;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: min(300px, 45vh);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  z-index: 110;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-16px);
+  transition: 0.25s;
+}
+.notif-panel.open { opacity: 1; visibility: visible; transform: translateY(0); }
+.notif-panel-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.notif-panel-header h3 { font-size: 0.9rem; color: var(--gold); }
+.notif-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; font-size: 0.85rem; color: var(--text);
+}
+.notif-section-title {
+  padding: 6px 12px; font-size: 0.7rem; font-weight: 800;
+  letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted);
+}
+.notif-player-list { overflow-y: auto; padding: 0 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.notif-empty { padding: 10px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+.notif-player-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04);
+}
+.notif-player-row.is-muted { background: rgba(239, 68, 68, 0.1); }
+.notif-player-info { display: flex; flex-direction: column; min-width: 0; }
+.notif-player-name { font-size: 0.85rem; font-weight: 700; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
+.notif-player-role { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; }
+.notif-mute-btn {
+  padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--gold); background: transparent; color: var(--gold);
+  white-space: nowrap;
+}
+.notif-mute-btn.is-muted { border-color: var(--red); color: var(--red); }
+
+.profile-mute-row { margin: 10px 0; }
+.profile-mute-row button { width: 100%; }
+.profile-mute-row button.is-muted { border-color: var(--red); color: var(--red); }
+
+/* ============ Admin global announcement toggle (visible on PC + phone) ============ */
+.global-chat-row {
+  align-items: center; gap: 8px; padding: 8px 12px 0;
+  font-size: 0.78rem; font-weight: 700; color: var(--gold); cursor: pointer;
+}
+.global-chat-row input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); cursor: pointer; }
+.chat-drawer .chat-input-area { padding-top: 8px; border-top: none; }
+
+/* ============ Draggable floating panels ============ */
+.notif-panel-header, .profile-dropdown .dropdown-header { cursor: grab; }
+.profile-dropdown { position: fixed; z-index: 120; }

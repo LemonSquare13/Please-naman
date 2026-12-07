@@ -1,0 +1,140 @@
+/* Connect Four Specific Styles */
+.c4-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 20px;
+}
+
+.c4-board {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 7 / 6;
+  padding: 10px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #1e3a8a, #172554);
+  border: 4px solid #1a2a24;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  user-select: none;
+}
+
+.c4-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+  cursor: default;
+  transition: background 0.15s;
+  min-width: 0;
+  min-height: 0;
+}
+.c4-cell.playable { cursor: pointer; }
+.c4-cell.c4-hover.playable { background: rgba(212, 175, 55, 0.35); }
+
+.c4-disc {
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+}
+.c4-disc.c4-empty { background: transparent; }
+.c4-disc.c4-red {
+  background: radial-gradient(circle at 35% 30%, #fca5a5, #ef4444 55%, #991b1b);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+.c4-disc.c4-yellow {
+  background: radial-gradient(circle at 35% 30%, #fef9c3, #facc15 55%, #a16207);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
+}
+.c4-disc.c4-last { outline: 3px solid rgba(255, 255, 255, 0.55); outline-offset: -3px; }
+
+.c4-disc.c4-drop { animation: c4Drop 0.45s cubic-bezier(0.3, 0, 0.6, 1) both; }
+@keyframes c4Drop {
+  from { transform: translateY(-420%); }
+  70%  { transform: translateY(6%); }
+  to   { transform: translateY(0); }
+}
+
+.c4-disc.c4-win {
+  outline: 3px solid var(--green, #6ee7b7);
+  outline-offset: -3px;
+  animation: c4Pulse 0.9s infinite alternate;
+}
+@keyframes c4Pulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.1); }
+}
+
+/* Role badges so players know which colour they are */
+.c4-chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.c4-chip.red { background: #ef4444; }
+.c4-chip.yellow { background: #facc15; }
+
+@media (max-width: 480px) {
+  .c4-board { gap: 4px; padding: 6px; }
+}
+
+
+/* ============================================
+   BOARD THEMES (Classic = default blue above)
+   Controlled by the 🌞 / 🌙 / 🪵 button or Settings > Board Theme
+   ============================================ */
+
+/* --- Midnight: dark slate board, ice-blue glow --- */
+body.board-theme-midnight .c4-board {
+  background: linear-gradient(180deg, #2d3748, #111827);
+  border-color: #0a0e14;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 22px rgba(96, 165, 250, 0.12);
+}
+body.board-theme-midnight .c4-cell {
+  background: rgba(3, 7, 18, 0.85);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(148, 163, 184, 0.12);
+}
+body.board-theme-midnight .c4-cell.c4-hover.playable { background: rgba(96, 165, 250, 0.3); }
+body.board-theme-midnight .c4-disc.c4-red {
+  background: radial-gradient(circle at 35% 30%, #fecdd3, #f43f5e 55%, #881337);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.65);
+}
+body.board-theme-midnight .c4-disc.c4-yellow {
+  background: radial-gradient(circle at 35% 30%, #cffafe, #22d3ee 55%, #155e75);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.65);
+}
+body.board-theme-midnight .c4-chip.red { background: #f43f5e; }
+body.board-theme-midnight .c4-chip.yellow { background: #22d3ee; }
+
+/* --- Wood: warm walnut board, brass accents --- */
+body.board-theme-wood .c4-board {
+  background: linear-gradient(180deg, #8b5a2b, #5c3a1e);
+  border-color: #4a2917;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 0 18px rgba(0, 0, 0, 0.25);
+}
+body.board-theme-wood .c4-cell {
+  background: rgba(36, 20, 9, 0.8);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 55, 0.25);
+}
+body.board-theme-wood .c4-cell.c4-hover.playable { background: rgba(212, 175, 55, 0.3); }
+body.board-theme-wood .c4-disc.c4-red {
+  background: radial-gradient(circle at 35% 30%, #fecaca, #dc2626 55%, #7f1d1d);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.45);
+}
+body.board-theme-wood .c4-disc.c4-yellow {
+  background: radial-gradient(circle at 35% 30%, #fef3c7, #f59e0b 55%, #92400e);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+}
+body.board-theme-wood .c4-chip.red { background: #dc2626; }
+body.board-theme-wood .c4-chip.yellow { background: #f59e0b; }

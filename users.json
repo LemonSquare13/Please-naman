@@ -1,0 +1,77 @@
+{
+  "admin": {
+    "password": "admin",
+    "color": "#d4af37",
+    "isLocked": false,
+    "masterKey": "admin",
+    "createdAt": 1700000000000,
+    "stats": {
+      "chess": {
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "played": 0
+      },
+      "tictactoe": {
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "played": 0
+      },
+      "flappybird": {
+        "wins": 5,
+        "losses": 0,
+        "draws": 0,
+        "played": 5,
+        "highestScore": 3,
+        "totalScore": 3,
+        "ghost": null
+      },
+      "connect4": {
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "played": 0
+      }
+    },
+    "gameHistory": [
+      {
+        "gameType": "flappybird",
+        "result": "win",
+        "opponent": "Solo",
+        "roomName": "Solo Run",
+        "timestamp": 1795067611257
+      },
+      {
+        "gameType": "flappybird",
+        "result": "win",
+        "opponent": "Solo",
+        "roomName": "Solo Run",
+        "timestamp": 1795067608576
+      },
+      {
+        "gameType": "flappybird",
+        "result": "win",
+        "opponent": "Solo",
+        "roomName": "Solo Run",
+        "timestamp": 1795067595596
+      },
+      {
+        "gameType": "flappybird",
+        "result": "win",
+        "opponent": "Solo",
+        "roomName": "Solo Run",
+        "timestamp": 1795067589532
+      },
+      {
+        "gameType": "flappybird",
+        "result": "win",
+        "opponent": "Solo",
+        "roomName": "Solo Run",
+        "timestamp": 1795067583078
+      }
+    ],
+    "mustChangePassword": true,
+    "isAdmin": true
+  }
+}

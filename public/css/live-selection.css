@@ -1,0 +1,13 @@
+/* Blue outline for White Selection */
+.square.live-select-w {
+  outline: 3px solid #3b82f6 !important; /* Blue */
+  outline-offset: -3px;
+  z-index: 5;
+}
+
+/* Red outline for Black Selection */
+.square.live-select-b {
+  outline: 3px solid #ef4444 !important; /* Red */
+  outline-offset: -3px;
+  z-index: 5;
+}

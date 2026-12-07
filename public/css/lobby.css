@@ -1,0 +1,462 @@
+/* ============================================
+   LOCAL CHESS ARENA — lobby.css (Phase 49)
+   Topbar, profile chip, lobby layout, room cards,
+   filters, login user-list, refresh icon.
+
+   Depends on: base.css (variables, .view, .arrow)
+   ============================================ */
+
+/* ============ APP CONTAINER ============ */
+.app-container {
+  width: 100%;
+  max-width: 1000px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============ TOPBAR ============ */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+  gap: 10px;
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  font-size: 1rem;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Connection status */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+.connection-status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.connection-status.connected .dot {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* LOG button (admin-only, appears in topbar) */
+#logBtn {
+  color: var(--gold);
+  border-color: rgba(212, 175, 55, 0.3);
+}
+#logBtn:hover {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--gold);
+}
+#logBtn span { font-size: 0.75rem; }
+
+/* ============ PROFILE CHIP ============ */
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.user-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--gold);
+}
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+  color: #0b1410;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.user-chip .name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ============ PROFILE DROPDOWN ============ */
+.profile-dropdown {
+  position: absolute;
+  top: 70px;
+  right: 20px;
+  width: 220px;
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  z-index: 100;
+  animation: popIn 0.2s ease;
+  overflow: hidden;
+}
+.dropdown-header {
+  padding: 12px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.dropdown-list {
+  max-height: 150px;
+  overflow-y: auto;
+}
+.dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.dropdown-item:hover {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold);
+}
+.dropdown-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ============ LOBBY HEADER ============ */
+.lobby-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* ============ LOBBY FILTERS ============ */
+.lobby-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+.filter-btn {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+.filter-btn:hover {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold);
+}
+.filter-btn.active {
+  background: var(--gold);
+  color: #000;
+  border-color: var(--gold);
+}
+
+/* ============ ROOMS GRID ============ */
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.room-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: 0.2s;
+  position: relative;
+}
+.room-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.r-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  color: var(--gold-light);
+  font-size: 1.1rem;
+}
+.r-time {
+  font-size: 0.85rem;
+  color: var(--green);
+  font-family: monospace;
+}
+.r-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.r-vs {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: bold;
+}
+.r-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.r-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn-play {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  border: none;
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--gold);
+}
+.btn-play:hover {
+  background: var(--gold);
+  color: #000;
+}
+.btn-delete-lobby {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--red);
+}
+.btn-delete-lobby:hover {
+  background: var(--red);
+  color: #fff;
+}
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+/* ============ LOGIN — USER LIST + REFRESH ICON ============ */
+.user-list-container {
+  position: relative;
+  margin-top: 20px;
+}
+.user-list-container .user-list-grid {
+  margin-top: 0;
+}
+
+/* Refresh icon (top-right of user grid) */
+.user-refresh-btn {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 1.05rem;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.user-refresh-btn:hover {
+  background: var(--gold);
+  color: #000;
+}
+.user-refresh-btn.loading {
+  animation: spinRefresh 0.9s linear infinite;
+  pointer-events: none;
+}
+@keyframes spinRefresh {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* User grid (login screen) */
+.user-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 5px;
+}
+.user-select-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: 0.2s;
+  position: relative;
+}
+.user-select-item:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: var(--gold);
+}
+.user-select-item .u-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #000;
+}
+.user-select-item .u-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.user-select-item .u-lock {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 0.7rem;
+}
+
+/* ============ HIDE CHAT/EMOTE ON LOGIN ============ */
+body.on-login #chatToggleBtn,
+body.on-login #chatDrawer,
+body.on-login #emoteBtn,
+body.on-login #emoteMenu {
+  display: none !important;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 600px) {
+  .topbar { padding: 12px; }
+  .rooms-grid { grid-template-columns: 1fr; }
+  #logBtn span { display: none; }
+  #logBtn { padding: 8px; }
+}
+
+/* ============ MOBILE LOBBY HEADER FIX ============ */
+@media (max-width: 600px) {
+  .lobby-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .lobby-header > div {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .lobby-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+  .lobby-header > div {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  .lobby-header button {
+    width: 100% !important;
+  }
+}
+
+/* ============ SWITCH ACCOUNT DROPDOWN (tap = switch, double tap = master key) ============ */
+.dropdown-list .user-select-item {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 12px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.dropdown-list .user-select-item:hover,
+.dropdown-list .user-select-item:active { background: rgba(212, 175, 55, 0.12); }
+.dropdown-list .user-select-item .u-name { font-size: 0.9rem; }
+.dropdown-list .user-select-item .u-lock { position: static; margin-left: auto; }
+.user-select-item { user-select: none; -webkit-user-select: none; }
+
+
+/* ============================================
+   FIX (Mobile): filter pills were stretched into full-width stacked
+   buttons by the .lobby-header mobile rules; keep them as a scroll row.
+   ============================================ */
+@media (max-width: 600px) {
+  .lobby-header > .lobby-filters {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lobby-header .lobby-filters .filter-btn {
+    width: auto !important;
+    flex: 0 0 auto;
+  }
+}

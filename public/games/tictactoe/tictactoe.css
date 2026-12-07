@@ -1,0 +1,90 @@
+/* Tic-Tac-Toe Specific Styles */
+.ttt-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 20px;
+}
+
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 1 / 1;
+  background: rgba(0, 0, 0, 0.4);
+  border: 4px solid #1a2a24;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+.ttt-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--text);
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  cursor: pointer;
+  transition: background 0.2s;
+  user-select: none;
+}
+
+.ttt-cell:hover {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.ttt-cell.win-cell {
+  background: rgba(110, 231, 183, 0.2);
+  border-color: var(--green);
+}
+
+/* X and O Colors */
+.ttt-cell.x-mark { color: #3b82f6; text-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+.ttt-cell.o-mark { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+
+
+.ttt-cell.win-cell {
+  background-color: rgba(110, 231, 183, 0.3) !important; /* Kulay berde */
+  border: 2px solid var(--green);
+  box-shadow: inset 0 0 15px rgba(110, 231, 183, 0.5);
+  animation: pulseWin 1s infinite alternate;
+}
+@keyframes pulseWin {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+
+/* ============================================
+   FIX (Feature N): BOARD THEME OVERRIDES
+   ============================================ */
+
+/* --- Midnight --- */
+body.board-theme-midnight .ttt-board {
+  background: #1a202c;
+  border-color: #0a0e14;
+}
+body.board-theme-midnight .ttt-cell {
+  border-color: rgba(74, 85, 104, 0.5);
+}
+body.board-theme-midnight .ttt-cell:hover {
+  background: rgba(74, 85, 104, 0.4);
+}
+
+/* --- Wood --- */
+body.board-theme-wood .ttt-board {
+  background: #7c4a2a;
+  border-color: #4a2917;
+}
+body.board-theme-wood .ttt-cell {
+  border-color: rgba(212, 175, 55, 0.4);
+}
+body.board-theme-wood .ttt-cell:hover {
+  background: rgba(212, 175, 55, 0.2);
+}

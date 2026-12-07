@@ -1,0 +1,710 @@
+/* ============================================
+   LOCAL CHESS ARENA — room.css (Phase 4)
+   ============================================ */
+
+/* ============ ROOM HEADER ============ */
+.room-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.room-header h2 {
+  font-size: 1.1rem;
+  color: var(--gold);
+  flex: 1;
+  text-align: center;
+}
+
+/* ============ MODERN ICON BUTTONS ============ */
+.modern-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  background: rgba(0, 0, 0, 0.3);
+}
+.modern-icon-btn svg { transition: transform 0.2s ease; }
+.modern-icon-btn:hover svg { transform: scale(1.1); }
+.modern-icon-btn:hover { transform: translateY(-1px); }
+.modern-icon-btn:active { transform: translateY(1px); }
+
+.modern-icon-btn.danger {
+  color: var(--red);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.modern-icon-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: var(--red);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+}
+
+.modern-icon-btn.blue {
+  color: var(--blue);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.modern-icon-btn.blue:hover {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: var(--blue);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+}
+
+.modern-icon-btn.gold {
+  color: var(--gold);
+  border-color: rgba(212, 175, 55, 0.3);
+}
+.modern-icon-btn.gold:hover {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+/* ============ SPECTATORS BAR ============ */
+.spectators-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.spec-list span {
+  margin-right: 8px;
+  color: var(--green);
+}
+
+/* ============ GAME LAYOUT ============ */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+.game-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 2;
+}
+
+.game-area .black-info { order: 1; }
+.game-area .board-wrapper { order: 2; }
+.game-area .white-info { order: 3; }
+.game-area .game-actions { order: 4; }
+.game-area.flipped .black-info { order: 3; }
+.game-area.flipped .white-info { order: 1; }
+
+/* ============ PLAYER INFO ============ */
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 500px;
+  margin: 8px 0;
+}
+.player-info .role {
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: var(--text-muted);
+}
+.player-info .name {
+  font-weight: 600;
+  font-size: 1rem;
+  flex: 1;
+}
+.player-info .timer {
+  font-family: monospace;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--gold);
+}
+.black-info { border-left: 4px solid #333; }
+.white-info { border-left: 4px solid #fff; }
+
+/* ============ GAME ACTIONS ============ */
+.game-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  width: 100%;
+  max-width: 500px;
+}
+.game-actions button {
+  flex: 1;
+  font-size: 0.9rem;
+  padding: 10px;
+}
+
+/* ============ CHESS BOARD ============ */
+.board-wrapper {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+}
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 4px solid #1a2a24;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.5s ease;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+  min-height: 0;
+}
+.square.light { background-color: #ebecd0; }
+.square.dark  { background-color: #739552; }
+
+.square.selected {
+  background-color: #f6f669 !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 224, 91, 0.95);
+}
+
+.square.valid-move::after {
+  content: '';
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  background-color: rgba(13, 25, 18, 0.34);
+  border-radius: 50%;
+}
+.square.valid-move.capture::after {
+  width: 82%;
+  height: 82%;
+  background-color: transparent;
+  border: 4px solid rgba(13, 25, 18, 0.38);
+}
+
+.square.last-move-from {
+  background-color: rgba(246, 246, 105, 0.5) !important;
+}
+.square.last-move-to {
+  background-color: rgba(246, 246, 105, 0.8) !important;
+}
+
+/* In-check highlighting */
+.square.in-check {
+  background-color: var(--red) !important;
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+}
+.square.in-check .piece {
+  animation: pulse 1s infinite alternate;
+}
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  100% { transform: scale(1.15); }
+}
+
+/* ============ PIECES ============ */
+.piece {
+  font-size: clamp(1.5rem, 8vw, 3rem);
+  line-height: 1;
+  z-index: 10;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+  pointer-events: none; 
+  touch-action: none; 
+}
+.piece.white-piece {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.piece.black-piece {
+  color: #222;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.4);
+}
+
+/* Piece move animation */
+@keyframes slidePiece {
+  0% {
+    transform: translate(var(--start-x, 0), var(--start-y, 0)) scale(1.1);
+    filter: brightness(1.3);
+    z-index: 20;
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    filter: brightness(1);
+    z-index: 20;
+  }
+}
+.piece.just-moved {
+  animation: slidePiece 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+/* ============================================
+   FIX (Feature C): DRAG GHOST PIECE
+   ============================================ */
+.drag-ghost {
+  position: fixed;
+  font-size: clamp(1.5rem, 8vw, 3rem);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%) scale(1.15);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8));
+  opacity: 0.9;
+}
+.drag-ghost.white-piece {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.drag-ghost.black-piece {
+  color: #222;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.4);
+}
+
+.chess-board.dragging .square {
+  transition: none;
+}
+
+/* ============================================
+   FIX (Feature E): BOARD FLIP BUTTON
+   ============================================ */
+.flip-board-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 1.15rem;
+  cursor: pointer;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  touch-action: manipulation;
+}
+.flip-board-btn:hover {
+  background: var(--gold);
+  color: #000;
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+.flip-board-btn:active {
+  transform: scale(0.94);
+}
+
+/* ============ BOARD STATUS ============ */
+.board-status {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold);
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(231, 196, 91, 0.18);
+  border-radius: 10px;
+}
+
+/* ============ MOVE HISTORY PANEL ============ */
+.move-history-panel {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  max-height: 500px;
+}
+.move-history-panel h3 {
+  font-size: 1rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 8px;
+}
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 0.9rem;
+  display: grid;
+  grid-template-columns: 30px 1fr 1fr;
+  gap: 5px;
+  align-content: start;
+}
+.history-item {
+  color: var(--text);
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+}
+.history-item.turn-num {
+  color: var(--text-muted);
+  background: transparent;
+  font-weight: bold;
+}
+
+/* ============ TIC-TAC-TOE LAYOUT ============ */
+.ttt-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 20px;
+}
+.ttt-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 1 / 1;
+  background: rgba(0, 0, 0, 0.4);
+  border: 4px solid #1a2a24;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+.ttt-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--text);
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  cursor: pointer;
+  transition: background 0.2s;
+  user-select: none;
+}
+.ttt-cell:hover { background: rgba(212, 175, 55, 0.1); }
+
+.ttt-cell.playable { cursor: pointer; }
+.ttt-cell.not-playable { cursor: default; }
+.ttt-cell.empty:not(.playable) { opacity: 0.9; }
+
+.ttt-cell.x-mark {
+  color: #3b82f6;
+  text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+}
+.ttt-cell.o-mark {
+  color: #ef4444;
+  text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.ttt-cell.win-cell {
+  background-color: rgba(110, 231, 183, 0.3) !important;
+  border: 2px solid var(--green);
+  box-shadow: inset 0 0 15px rgba(110, 231, 183, 0.5);
+  animation: pulseWin 1s infinite alternate;
+}
+@keyframes pulseWin {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
+
+.ttt-board.ttt-my-turn .ttt-cell.playable:hover {
+  background: rgba(212, 175, 55, 0.2);
+}
+
+/* ============ PLAYER SELECTION TOGGLE ============ */
+#playerSelectionToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  user-select: none;
+}
+#playerSelectionToggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+#playerSelectionIcon {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(110, 231, 183, 0.2);
+  transition: border-color 0.2s, background 0.2s;
+}
+#playerSelectionIcon .dot {
+  width: 10px;
+  height: 10px;
+  background: var(--green);
+  border-radius: 2px;
+  transition: background 0.2s;
+}
+#playerSelectionIcon.off {
+  border-color: var(--red);
+  background: rgba(239, 68, 68, 0.1);
+}
+#playerSelectionIcon.off .dot {
+  background: transparent;
+}
+#playerSelectionText {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--green);
+  transition: color 0.2s;
+}
+#playerSelectionIcon.off ~ #playerSelectionText {
+  color: var(--red);
+}
+
+/* ============ DESKTOP LAYOUT ============ */
+@media (min-width: 900px) {
+  .game-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .game-area { flex: 2; }
+  .move-history-panel {
+    flex: 1;
+    max-width: 300px;
+    height: 600px;
+    position: sticky;
+    top: 20px;
+  }
+}
+
+/* ============ MOBILE ============ */
+@media (max-width: 600px) {
+  .board-wrapper { max-width: min(100%, 500px); }
+  .chess-board { border-width: 3px; border-radius: 8px; }
+  .player-info { padding: 8px; margin: 5px 0; }
+  .game-layout { gap: 10px; }
+  .flip-board-btn { width: 32px; height: 32px; font-size: 1rem; }
+}
+
+
+/* ============================================
+   FIX (Feature D): MOVE NOTATION LABEL
+   ============================================ */
+.move-notation-label {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: rgba(212, 175, 55, 0.95);
+  color: #0b1410;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 15;
+  letter-spacing: 0.2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  animation: fadeNotation 2.2s ease forwards;
+  white-space: nowrap;
+}
+@keyframes fadeNotation {
+  0%   { opacity: 0; transform: translateY(-4px) scale(0.9); }
+  15%  { opacity: 1; transform: translateY(0) scale(1); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (max-width: 600px) {
+  .move-notation-label {
+    font-size: 0.55rem;
+    padding: 0 4px;
+  }
+}
+
+
+/* ============================================
+   FIX (Feature H): INVITE CODE BADGE
+   ============================================ */
+.room-invite-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 3px 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 99px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  margin-bottom: 4px;
+}
+.room-invite-code b {
+  color: var(--gold);
+  letter-spacing: 2px;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 0.8rem;
+}
+.room-invite-code button {
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0 2px;
+  transition: transform 0.15s ease;
+}
+.room-invite-code button:hover {
+  transform: scale(1.15);
+}
+
+
+/* ============================================
+   FIX (Feature K): MOVE QUALITY BADGE COLORS
+   ============================================ */
+.move-notation-label.quality-good {
+  background: rgba(110, 231, 183, 0.95);
+  color: #0b1410;
+}
+.move-notation-label.quality-bad {
+  background: rgba(239, 68, 68, 0.95);
+  color: #fff;
+}
+
+/* ============================================
+   FIX (Feature N): BOARD THEME OVERRIDES
+   ============================================ */
+
+/* --- Midnight --- */
+body.board-theme-midnight .square.light { background-color: #4a5568; }
+body.board-theme-midnight .square.dark  { background-color: #1a202c; }
+body.board-theme-midnight .square.selected {
+  background-color: #d4af37 !important;
+  box-shadow: inset 0 0 0 3px rgba(212, 175, 55, 0.95);
+}
+body.board-theme-midnight .square.last-move-from {
+  background-color: rgba(212, 175, 55, 0.35) !important;
+}
+body.board-theme-midnight .square.last-move-to {
+  background-color: rgba(212, 175, 55, 0.65) !important;
+}
+body.board-theme-midnight .square.valid-move::after {
+  background-color: rgba(212, 175, 55, 0.35);
+}
+body.board-theme-midnight .square.valid-move.capture::after {
+  border-color: rgba(212, 175, 55, 0.5);
+}
+body.board-theme-midnight .chess-board { border-color: #0a0e14; }
+body.board-theme-midnight .square.in-check { background-color: #7f1d1d !important; }
+
+/* --- Wood --- */
+body.board-theme-wood .square.light { background-color: #d4a373; }
+body.board-theme-wood .square.dark  { background-color: #7c4a2a; }
+body.board-theme-wood .square.selected {
+  background-color: #ffd966 !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 217, 102, 0.95);
+}
+body.board-theme-wood .square.last-move-from {
+  background-color: rgba(255, 217, 102, 0.4) !important;
+}
+body.board-theme-wood .square.last-move-to {
+  background-color: rgba(255, 217, 102, 0.7) !important;
+}
+body.board-theme-wood .chess-board { border-color: #4a2917; }
+body.board-theme-wood .square.in-check { background-color: #b91c1c !important; }
+
+/* ============================================
+   FIX (Feature O): SPECTATOR REACTION BAR
+   ============================================ */
+.spectator-reactions {
+  position: fixed;
+  bottom: 76px;                 
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid var(--gold);
+  border-radius: 99px;
+  padding: 6px 10px;
+  z-index: 90;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  animation: popIn 0.25s ease;
+}
+.spectator-reactions.hidden {
+  display: none;
+}
+.reaction-btn {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reaction-btn:hover {
+  transform: scale(1.15);
+  background: rgba(212, 175, 55, 0.25);
+}
+.reaction-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 600px) {
+  .spectator-reactions {
+    bottom: 68px;
+    gap: 6px;
+    padding: 5px 8px;
+  }
+  .reaction-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+  }
+}
+
+/* ============================================
+   FIX (Mobile layout): header buttons overflowed / children squashed
+   ============================================ */
+/* Button groups in the room headers have inline `display:flex` with no wrap,
+   so on phones the Connect Four row (5 buttons) ran off-screen. */
+.room-header > div { flex-wrap: wrap; min-width: 0; }
+
+/* Children of a scrolling column view must not shrink (spectator bar was clipped). */
+.view > * { flex-shrink: 0; }
+.spectators-bar { flex-shrink: 0; min-height: 32px; }
+
+@media (max-width: 600px) {
+  .room-header { gap: 8px; }
+  .room-header > div { gap: 8px !important; }
+  .modern-icon-btn { padding: 7px 10px; font-size: 0.8rem; }
+}

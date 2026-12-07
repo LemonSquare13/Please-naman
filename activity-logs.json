@@ -1,0 +1,179 @@
+{
+  "logs": [
+    {
+      "timestamp": 1796098883567,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    },
+    {
+      "timestamp": 1796098878807,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    },
+    {
+      "timestamp": 1796038990986,
+      "description": "Admin took down Bot 1 in \"t\".",
+      "userId": "admin",
+      "action": "sky_bot_takedown",
+      "category": "admin"
+    },
+    {
+      "timestamp": 1796038759997,
+      "description": "Admin disconnected Bot 2 from \"t\".",
+      "userId": "admin",
+      "action": "sky_bot_remove",
+      "category": "admin"
+    },
+    {
+      "timestamp": 1796038759991,
+      "description": "Admin took down Bot 1 in \"t\".",
+      "userId": "admin",
+      "action": "sky_bot_takedown",
+      "category": "admin"
+    },
+    {
+      "timestamp": 1796038419377,
+      "description": "Admin removed Bot 1 from \"t\".",
+      "userId": "admin",
+      "action": "sky_bot_remove",
+      "category": "admin"
+    },
+    {
+      "timestamp": 1796038419376,
+      "description": "Admin took down Bot 1 in \"t\".",
+      "userId": "admin",
+      "action": "sky_bot_takedown",
+      "category": "admin"
+    },
+    {
+      "timestamp": 1796037473909,
+      "description": "Skybound started in \"R\" (easy).",
+      "userId": "host",
+      "action": "skybound_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1796037470397,
+      "description": "host opened a Skybound lobby in \"R\".",
+      "userId": "host",
+      "action": "skybound_create",
+      "category": "game"
+    },
+    {
+      "timestamp": 1796037462188,
+      "description": "host opened a Skybound lobby in \"R\".",
+      "userId": "host",
+      "action": "skybound_create",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067728182,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    },
+    {
+      "timestamp": 1795067705572,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    },
+    {
+      "timestamp": 1795067650303,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    },
+    {
+      "timestamp": 1795067610638,
+      "description": "admin started a Flappy run in \"admin's Room\".",
+      "userId": "admin",
+      "action": "flappy_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067610628,
+      "description": "admin started a Flappy run in \"admin's Room\".",
+      "userId": "admin",
+      "action": "flappy_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067602405,
+      "description": "admin started a Flappy run in \"admin's Room\".",
+      "userId": "admin",
+      "action": "flappy_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067600366,
+      "description": "admin created a Flappy room \"admin's Room\".",
+      "userId": "admin",
+      "action": "create_room",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067593748,
+      "description": "admin started a Flappy run in \"admin's Room\".",
+      "userId": "admin",
+      "action": "flappy_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067592937,
+      "description": "admin created a Flappy room \"admin's Room\".",
+      "userId": "admin",
+      "action": "create_room",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067588971,
+      "description": "admin started a Flappy run in \"admin's Room\".",
+      "userId": "admin",
+      "action": "flappy_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067584895,
+      "description": "admin created a Flappy room \"admin's Room\".",
+      "userId": "admin",
+      "action": "create_room",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067581216,
+      "description": "admin started a Flappy run in \"admin's Room\".",
+      "userId": "admin",
+      "action": "flappy_start",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067579589,
+      "description": "admin created a Flappy room \"admin's Room\".",
+      "userId": "admin",
+      "action": "create_room",
+      "category": "game"
+    },
+    {
+      "timestamp": 1795067572560,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    },
+    {
+      "timestamp": 1795067536430,
+      "description": "admin disconnected temporarily.",
+      "userId": "admin",
+      "action": "disconnect",
+      "category": "general"
+    }
+  ]
+}

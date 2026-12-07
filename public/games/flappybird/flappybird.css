@@ -1,0 +1,1093 @@
+/* ============================================
+   Flappy Bird — retro arcade styling
+   ============================================ */
+
+.view#view-flappy {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+}
+
+.flappy-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.flappy-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  font-family: "Courier New", monospace;
+}
+.flappy-topbar .flappy-hud-score {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.flappy-topbar .flappy-hud-best {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.flappy-canvas-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 400/600;
+  border: 4px solid #1a2a24;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+  background: #4ec0ca;
+}
+
+#flappyCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.flappy-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-family: "Courier New", monospace;
+  font-size: 1.5rem; /* PINALITAN: Dati 5rem, sobrang laki */
+  font-weight: bold;
+  text-align: center;
+  padding: 20px;
+  text-shadow: 2px 2px 0 #000;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.flappy-solo-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: var(--bg-card);
+  border-radius: 14px;
+  border: 1px solid var(--gold);
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+}
+.flappy-solo-menu h2 {
+  color: var(--gold);
+  font-family: "Courier New", monospace;
+  font-size: 1.6rem;
+  letter-spacing: 2px;
+}
+.flappy-solo-menu p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.flappy-menu-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.flappy-game-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  border-radius: inherit;
+  z-index: 10;
+  gap: 12px;
+  font-family: "Courier New", monospace;
+}
+.flappy-game-over h2 { color: var(--gold); font-size: 2rem; }
+.flappy-game-over .big-score { font-size: 3.5rem; color: #fff; font-weight: 900; }
+.flappy-game-over .best-line { color: var(--text-muted); font-size: 1rem; }
+.flappy-game-over .flappy-menu-actions { margin-top: 12px; }
+
+/* Race progress */
+.flappy-race-progress {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(0,0,0,0.55);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.flappy-race-standings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+}
+.flappy-racer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.flappy-racer.me { background: rgba(212,175,55,0.2); border: 1px solid var(--gold); }
+.flappy-racer.leader { color: var(--gold-light); font-weight: 800; }
+.flappy-racer.dead { opacity: 0.5; text-decoration: line-through; }
+.racer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.racer-dot.dead { background: var(--red); }
+.racer-score { font-weight: 800; color: var(--gold); margin-left: auto; }
+.leader-crown { font-size: 0.9rem; }
+
+.flappy-gap {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+.flappy-gap.leading { color: var(--green); font-weight: 700; }
+.flappy-timer {
+  text-align: center;
+  color: var(--red);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.flappy-overtake-banner {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -20px);
+  background: var(--gold);
+  color: #0b1410;
+  padding: 10px 20px;
+  border-radius: 99px;
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: all 0.3s;
+}
+.flappy-overtake-banner.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Results */
+.flappy-results {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(6px);
+  border-radius: inherit;
+  z-index: 20;
+  padding: 20px;
+  font-family: "Courier New", monospace;
+  gap: 12px;
+}
+.flappy-results h2 { color: var(--gold); font-size: 1.6rem; }
+.flappy-rank-list { width: 100%; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.flappy-rank-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+}
+.flappy-rank-row:first-child { background: rgba(212,175,55,0.25); border: 1px solid var(--gold); }
+.rank-medal { font-size: 1.2rem; width: 30px; }
+.rank-name { flex: 1; color: var(--text); }
+.rank-score { font-weight: 800; color: var(--gold); }
+.flappy-results-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+/* Leaderboard */
+.flappy-leaderboard-body { max-height: 400px; overflow-y: auto; width: 100%; }
+.flappy-lb-table { width: 100%; border-collapse: collapse; font-family: "Courier New", monospace; font-size: 0.85rem; }
+.flappy-lb-table th, .flappy-lb-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.flappy-lb-table th { color: var(--gold); text-transform: uppercase; font-size: 0.7rem; }
+.flappy-lb-table tr:nth-child(1) td { color: var(--gold-light); font-weight: 800; }
+.flappy-lb-personal {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(212,175,55,0.1);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.flappy-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 20px;
+  font-style: italic;
+}
+
+/* Admin room list */
+.flappy-admin-room {
+  padding: 8px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+.flappy-status { color: var(--gold); font-weight: 700; }
+.flappy-admin-racers { color: var(--text-muted); margin: 4px 0; font-size: 0.75rem; }
+
+/* Spectator label */
+.flappy-spectator-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0,0,0,0.75);
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-family: "Courier New", monospace;
+  z-index: 15;
+}
+
+@media (max-width: 480px) {
+  .flappy-topbar { padding: 6px 8px; }
+  .flappy-topbar .flappy-hud-score { font-size: 1.1rem; }
+  .flappy-race-progress { font-size: 0.72rem; padding: 6px 8px; }
+  .flappy-results h2 { font-size: 1.3rem; }
+}
+
+
+
+
+/* ============================================
+   Skybound — 4-player co-op lobby UI
+   ============================================ */
+
+.sky-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--bg-card);
+  border-radius: 14px;
+  border: 1px solid var(--gold);
+  width: 100%;
+  max-width: 400px;
+  font-family: "Courier New", monospace;
+}
+.sky-lobby-header { text-align: center; }
+.sky-lobby-header h2 {
+  color: var(--gold);
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.sky-lobby-header #skyLobbyDifficulty {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.sky-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sky-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.08);
+  min-height: 48px;
+  transition: background 0.2s;
+}
+.sky-slot.me {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  background: rgba(212, 175, 55, 0.12);
+}
+.sky-slot.empty {
+  justify-content: center;
+  opacity: 0.5;
+  border-style: dashed;
+}
+.sky-slot.empty .sky-slot-empty-text {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+.sky-slot.disconnected { opacity: 0.5; }
+.sky-slot.disconnected .sky-slot-name { text-decoration: line-through; }
+
+.sky-slot-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid rgba(0,0,0,0.3);
+}
+.sky-slot-info { flex: 1; min-width: 0; }
+.sky-slot-name {
+  font-size: 0.75rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sky-slot-hearts {
+  font-size: 0.7rem;
+  color: #e74c3c;
+  letter-spacing: 1px;
+}
+.sky-slot-x { color: var(--red); font-weight: bold; }
+.sky-slot-status {
+  font-size: 0.62rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.sky-slot-status.ready { background: var(--green); color: #000; }
+.sky-slot-status.waiting { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+
+.sky-lobby-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.sky-diff-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.sky-diff-btn {
+  padding: 10px 6px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sky-diff-btn:hover { background: rgba(255,255,255,0.1); }
+.sky-diff-btn.active {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.sky-diff-btn span { color: var(--text-muted); font-size: 0.65rem; }
+.sky-diff-btn.active span { color: var(--gold-light, var(--gold)); }
+
+.sky-countdown {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.75);
+  z-index: 9000;
+  pointer-events: none;
+}
+.sky-countdown span {
+  font-size: 8rem;
+  color: var(--gold);
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  text-shadow: 4px 4px 0 #000;
+}
+.sky-countdown span.go { color: var(--green); }
+@keyframes skyCountdownPop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  50%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.sky-countdown span.pop {
+  animation: skyCountdownPop 0.42s ease-out;
+}
+
+.sky-start-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-family: "Courier New", monospace;
+  max-width: 400px;
+}
+.sky-start-notice-close {
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+
+
+
+
+/* ============ SKYBOUND — Phase 2 game panel ============ */
+.sky-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.sky-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 8px 22px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  font-family: 'Courier New', monospace;
+}
+
+.sky-hud-label {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: var(--text-muted, #999);
+}
+
+.sky-hud-team {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--gold, #d4af37);
+  min-width: 40px;
+  text-align: center;
+}
+
+.sky-canvas-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.sky-canvas-wrap canvas {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  background: #4ec0ca;
+  display: block;
+  /* ★ FIX: prevent 300ms double-tap zoom delay + text selection on rapid taps */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sky-player-strip {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+
+.sky-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.7rem;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+  white-space: nowrap;
+}
+.sky-player-chip.me {
+  border: 1px solid var(--gold, #d4af37);
+}
+.sky-player-chip.dead {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.sky-player-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.sky-player-chip .hearts {
+  color: #e74c3c;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+}
+
+
+/* ★ Phase 3: player chip states + respawn countdown */
+.sky-player-chip .sky-chip-countdown {
+  font-size: 0.7rem;
+  color: var(--gold, #d4af37);
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.sky-player-chip .sky-chip-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e74c3c;
+  margin-left: 6px;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+.sky-player-chip.eliminated {
+  opacity: 0.42;
+  filter: grayscale(0.7);
+}
+.sky-player-chip.eliminated .sky-chip-name {
+  text-decoration: line-through;
+  color: #888;
+}
+.sky-player-chip.disconnected {
+  opacity: 0.35;
+}
+.sky-player-chip.disconnected .sky-chip-name {
+  text-decoration: line-through;
+  color: #888;
+}
+.sky-player-chip.disconnected .sky-chip-name::after {
+  content: ' ✕';
+  color: #e74c3c;
+  font-weight: bold;
+}
+/* After 5s: name + no-signal wifi icon only (no hearts, no text) */
+.sky-player-chip.dc-collapsed .sky-chip-name::after { content: none; }
+.sky-player-chip.dc-collapsed { opacity: 0.6; }
+.sky-player-chip .sky-nosignal {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  color: #e74c3c;
+  vertical-align: middle;
+}
+
+/* ★ Phase 3: spectate — target chip + clickable affordance */
+.sky-player-chip.selectable {
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+.sky-player-chip.selectable:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.sky-player-chip.spectating {
+  box-shadow: 0 0 0 2px var(--gold, #d4af37);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* ============================================
+   FIX (Mobile): Leave button unreachable in Flappy view.
+   The view was `justify-content:center` inside a scrolling column, so when the
+   content was taller than the screen the top (Leave/Delete header) was pushed
+   above the scroll area and could not be scrolled to.
+   ============================================ */
+.view#view-flappy {
+  justify-content: flex-start;
+}
+.view#view-flappy > .flappy-wrap {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.view#view-flappy > .room-header,
+.view#view-flappy > .spectators-bar {
+  flex-shrink: 0;
+}
+
+
+/* ============================================
+   Skybound: player status moved INTO the game screen (bottom-left corner)
+   ============================================ */
+.sky-canvas-wrap {
+  position: relative;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.sky-canvas-wrap .sky-player-strip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: auto;
+  max-width: calc(100% - 16px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.sky-canvas-wrap .sky-player-chip {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+  padding: 3px 7px;
+  font-size: 0.66rem;
+  pointer-events: auto;
+}
+/* Respawn timer must stay readable: no strike-through / fade on waiting players */
+.sky-player-chip.dead { text-decoration: none; opacity: 0.9; }
+.sky-player-chip.dead .sky-chip-name { opacity: 0.75; }
+.sky-player-chip .sky-chip-countdown {
+  opacity: 1;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-block;
+}
+
+
+/* ============================================
+   FIX (Mobile): status bar overlapped the 😀 emote button, and the Leave
+   button scrolled out of reach while playing.
+   ============================================ */
+/* Keep the status chips clear of the fixed emote button (bottom-left, ~70px wide) */
+.sky-canvas-wrap .sky-player-strip {
+  left: 62px;
+  bottom: 8px;
+  max-width: calc(100% - 62px - 62px); /* also clear of the chat button on the right */
+}
+.sky-canvas-wrap .sky-player-chip { max-width: 100%; overflow: hidden; }
+
+/* Leave / Delete / host controls stay pinned at the top of the Flappy view */
+.view#view-flappy > .room-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  align-self: stretch;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 6px 0;
+  background: rgba(6, 10, 8, 0.92);
+  backdrop-filter: blur(6px);
+}
+@media (max-width: 600px) {
+  .view#view-flappy > .room-header { gap: 6px; }
+  .view#view-flappy > .room-header > div { gap: 6px !important; flex-wrap: nowrap; }
+  .view#view-flappy > .room-header .modern-icon-btn { padding: 6px 10px; font-size: 0.75rem; }
+  .view#view-flappy > .room-header .primary-btn,
+  .view#view-flappy > .room-header .secondary-btn { padding: 6px 9px !important; font-size: 0.72rem !important; }
+}
+
+
+/* ============ Skybound lobby: bot controls (host) ============ */
+.sky-bot-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px dashed rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
+  background: rgba(212, 175, 55, 0.06);
+}
+.sky-bot-row.hidden { display: none; }
+.sky-bot-label { color: var(--gold); font-weight: 700; letter-spacing: 1px; }
+.sky-bot-count {
+  min-width: 24px;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+}
+.sky-bot-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--bg-card);
+  color: var(--gold);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sky-bot-btn:active:not(:disabled) { transform: scale(0.92); }
+.sky-bot-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+
+/* ============ Skybound: results screen ============ */
+.sky-results {
+  position: fixed;
+  inset: 0;
+  z-index: 9100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.82);
+  overflow-y: auto;
+}
+.sky-results.hidden { display: none; }
+.sky-results-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+  animation: skyResultsIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes skyResultsIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+.sky-results-title {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+.sky-results-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.sky-results-team {
+  text-align: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.sky-results-teamscore {
+  display: block;
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.sky-results-time { color: var(--text-muted); font-size: 0.8rem; }
+.sky-mvp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.08));
+  border: 1px solid var(--gold);
+}
+.sky-mvp.hidden { display: none; }
+.sky-mvp-crown { font-size: 2rem; }
+.sky-mvp-info { flex: 1; min-width: 0; }
+.sky-mvp-name {
+  display: block;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-mvp-score { color: var(--gold); font-size: 1.6rem; font-weight: 900; }
+.sky-results-list { display: flex; flex-direction: column; gap: 6px; }
+.sky-results-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sky-results-row.me { outline: 2px solid var(--gold); outline-offset: -2px; }
+.sky-results-row.mvp { background: rgba(212, 175, 55, 0.14); }
+.sky-results-rank { width: 28px; color: var(--text-muted); font-weight: 700; }
+.sky-results-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.sky-results-name {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-results-status { color: #e74c3c; font-size: 0.75rem; letter-spacing: 1px; }
+.sky-results-score { min-width: 36px; text-align: right; color: var(--gold); font-weight: 800; font-size: 1.1rem; }
+.sky-results-return { width: 100%; padding: 14px; font-size: 1rem; }
+
+/* ============================================================
+   FLAPPY HEADER (mobile fix): 2 rows, icon-only Leave / Delete,
+   spectators as a pill, no overlap at 360-430px.
+   ============================================================ */
+.view#view-flappy > .room-header.flappy-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 10px;
+  padding: 8px 0;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+}
+.flappy-header .fh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.view#view-flappy > .room-header .fh-left { display: flex; gap: 8px; flex: 0 0 auto; flex-wrap: nowrap; }
+.flappy-header .fh-icon-btn {
+  width: 44px; height: 44px; padding: 0 !important; border-radius: 12px;
+  flex: 0 0 auto;
+}
+.flappy-header .fh-icon-btn.hidden { display: none; }
+.flappy-header .fh-icon-btn svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.flappy-header .spec-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-width: 0; max-width: 100%;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #e9d5ff; font-size: 0.75rem; line-height: 1.2;
+  overflow: hidden; white-space: nowrap;
+}
+.flappy-header .spec-pill-label { flex: 0 0 auto; font-weight: 600; }
+.flappy-header .spec-pill-label b { color: #fff; }
+.flappy-header .spec-pill .spec-list {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--green); font-weight: 700;
+}
+.flappy-header .spec-pill .spec-list span { margin-right: 6px; }
+.flappy-header .spec-pill .spec-list span:not(:last-child)::after { content: ","; }
+.flappy-header .spec-pill .spec-list:not(:empty)::before { content: "•"; margin-right: 6px; color: #c084fc; }
+
+.view#view-flappy > .room-header .fh-action-btn {
+  width: 100%; min-height: 44px; padding: 8px 10px !important;
+  font-size: 0.85rem !important; border-radius: 12px; white-space: nowrap;
+}
+
+/* ============================================================
+   MAIN-SCREEN LEADERBOARD (Solo + Team Score mixed)
+   ============================================================ */
+.flappy-main-lb {
+  width: 100%;
+  text-align: left;
+  background: rgba(168, 85, 247, 0.07);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  border-radius: 14px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.flappy-main-lb-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 0.78rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+  color: #e9d5ff; margin-bottom: 8px;
+}
+.flappy-main-lb-legend { display: inline-flex; gap: 4px; }
+.flappy-main-lb-list { display: flex; flex-direction: column; gap: 6px; }
+.flappy-main-lb .flappy-empty { padding: 10px; font-size: 0.8rem; color: var(--text-muted); text-align: center; }
+.lb-row {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px;
+}
+.lb-row.first { border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.08); }
+.lb-rank { flex: 0 0 26px; text-align: center; font-weight: 800; font-size: 0.95rem; color: var(--text-muted); }
+.lb-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lb-name { font-size: 0.82rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.lb-score { flex: 0 0 auto; font-family: "Courier New", monospace; font-size: 1.1rem; font-weight: 800; color: #f3e8ff; text-shadow: 0 0 8px rgba(192, 132, 252, 0.5); }
+.lb-row.first .lb-score { color: #facc15; }
+.lb-badge {
+  display: inline-block; font-style: normal; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.4px;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+}
+.lb-badge.solo { color: #e9d5ff; background: rgba(168, 85, 247, 0.28); border: 1px solid #a855f7; }
+.lb-badge.team { color: #a5f3fc; background: rgba(34, 211, 238, 0.16); border: 1px solid #22d3ee; }
+.flappy-lb-personal { color: var(--text); }
+@media (max-width: 400px) { .flappy-solo-menu { padding: 16px 12px; } }
+
+
+/* ============================================
+   Flappy — visual polish pass
+   (cosmetic only; remove this block to undo)
+   ============================================ */
+
+.flappy-topbar {
+  background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), var(--bg-card);
+  border: 1px solid rgba(212,175,55,0.35);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  backdrop-filter: blur(6px);
+}
+.flappy-topbar .flappy-hud-score {
+  text-shadow: 0 0 12px rgba(212,175,55,0.55), 0 2px 0 rgba(0,0,0,0.5);
+  letter-spacing: 1px;
+}
+
+.flappy-canvas-wrap {
+  border: 4px solid #e9d08a;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px #1a2a24,
+    0 22px 48px rgba(0,0,0,0.65),
+    0 0 40px rgba(111,191,139,0.18),
+    inset 0 0 28px rgba(0,0,0,0.25);
+  animation: flappyFrameIn 0.45s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes flappyFrameIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+/* soft vignette + glass sheen above the canvas */
+.flappy-canvas-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 28%),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,0.28) 100%);
+}
+
+/* GO! / countdown overlay */
+.flappy-overlay {
+  background: radial-gradient(circle at center, rgba(0,0,0,0.35), rgba(0,0,0,0.7));
+  font-size: 3.2rem;
+  letter-spacing: 4px;
+  color: #fff6c9;
+  text-shadow: 0 4px 0 #8a5a00, 0 0 24px rgba(255,200,60,0.8);
+  animation: flappyPop 0.5s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes flappyPop {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Start menu card */
+.flappy-solo-menu {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(255,230,120,0.18), transparent 45%),
+    linear-gradient(180deg, rgba(124,200,242,0.10), rgba(0,0,0,0) 40%),
+    var(--bg-card);
+  border: 1px solid rgba(212,175,55,0.65);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: flappyFrameIn 0.45s ease both;
+}
+.flappy-solo-menu h2 {
+  background: linear-gradient(180deg, #fff3b0, #d4af37 55%, #a8801a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5));
+  letter-spacing: 3px;
+}
+
+/* Game over card */
+.flappy-game-over {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(212,175,55,0.18), transparent 55%),
+    rgba(6,12,10,0.82);
+  backdrop-filter: blur(6px);
+  animation: flappyFade 0.35s ease both;
+}
+@keyframes flappyFade { from { opacity: 0; } to { opacity: 1; } }
+.flappy-game-over h2 {
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(212,175,55,0.6), 0 3px 0 rgba(0,0,0,0.6);
+  animation: flappyDrop 0.5s cubic-bezier(.2,1.3,.4,1) both;
+}
+@keyframes flappyDrop {
+  from { transform: translateY(-24px) scale(0.8); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.flappy-game-over .big-score {
+  background: linear-gradient(180deg, #ffffff, #ffe28a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 0 rgba(0,0,0,0.55));
+  animation: flappyDrop 0.6s 0.1s cubic-bezier(.2,1.3,.4,1) both;
+}
+
+/* Race / results / banners */
+.flappy-race-progress {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.5));
+  border-color: rgba(212,175,55,0.6);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+}
+.flappy-results { background: radial-gradient(circle at 50% 20%, rgba(212,175,55,0.15), transparent 55%), rgba(6,12,10,0.88); }
+.flappy-rank-row { border: 1px solid rgba(255,255,255,0.06); transition: transform .15s; }
+.flappy-rank-row:hover { transform: translateX(3px); }
+.flappy-overtake-banner {
+  background: linear-gradient(180deg, #ffe58a, #d4af37);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.5), 0 0 22px rgba(212,175,55,0.5);
+}
+
+/* Skybound canvas gets the same frame */
+.sky-canvas-wrap {
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px #1a2a24, 0 22px 48px rgba(0,0,0,0.65), 0 0 40px rgba(111,191,139,0.18);
+}
+#skyCanvas { image-rendering: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flappy-canvas-wrap, .flappy-solo-menu, .flappy-overlay,
+  .flappy-game-over, .flappy-game-over h2, .flappy-game-over .big-score { animation: none; }
+}

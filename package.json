@@ -1,0 +1,25 @@
+{
+  "name": "local-chess-arena",
+  "version": "51.0.0",
+  "description": "Local-network multiplayer chess + tic-tac-toe + connect four arena with admin moderation. Dependency-free, WebSocket-based.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "chess",
+    "tictactoe",
+    "connect4",
+    "multiplayer",
+    "local-network",
+    "websocket",
+    "vanilla-js"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
+  "private": true
+}
