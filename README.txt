@@ -286,3 +286,21 @@ Report issues with:
   - Exact steps to reproduce
   - Console output from browser dev tools
   - Server console output
+
+---------------------------------------------------------------
+AI SYSTEM (v58)  —  LOCALHOST / TERMUX
+---------------------------------------------------------------
+Run:   node server.js      (Termux: pkg install nodejs, then node server.js)
+Open:  http://127.0.0.1:3000   (other devices: the LAN URL printed at boot)
+No npm install needed. Node 18+ required.
+
+* Click an AI's name (chess / tic-tac-toe / connect four) -> AI Settings:
+  - Name (host/admin can rename)
+  - Expertise: Easy / Medium / Hard (OFFLINE engine, no internet needed)
+  - Online AI (API): the Gemini API plays the moves AND chats in the room chat.
+* If internet/API fails (or drops mid-game) the AI switches back to OFFLINE
+  automatically and tells the room. Tap the toggle again to retry online.
+* Mod menu (admin) -> "Dual AI": two AIs in one lobby (AI vs AI). The toggle
+  is synced with the server: ON = both AIs in, OFF = both removed.
+* API key: ai-config.json (server-side only, never sent to browsers) or the
+  env var GEMINI_API_KEY. Do NOT share ai-config.json / commit it.

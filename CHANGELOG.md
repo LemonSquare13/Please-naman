@@ -1,3 +1,4 @@
+## v58 - AI: clickable AI names, easy/medium/hard offline engines, online Gemini AI + chat, auto offline fallback, Dual AI mod toggle
 # Changelog
 
 All notable changes to LOCAL CHESS ARENA.
