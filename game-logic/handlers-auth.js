@@ -277,6 +277,7 @@ function handleAuth(client, msg) {
       const inRoom = [room.whiteName, room.blackName, ...room.spectatorNames].filter(Boolean);
       const payload = { type: 'chat', sender: p.name, text: msg.text };
       for (const [sId, pl] of players.entries()) if (inRoom.includes(pl.name)) sendToSocket(sId, payload);
+      if (typeof msg.text === 'string' && require('./core.js').BOARD_GAMES.includes(room.gameType)) require('./core.js').onRoomChat(room, p.name, msg.text);
     } else {
       broadcast(JSON.stringify({ type: 'chat', sender: p.name, text: msg.text }));
     }

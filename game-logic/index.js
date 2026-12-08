@@ -9,6 +9,7 @@ const { handleAuth  } = require('./handlers-auth.js');
 const { handleRoom  } = require('./handlers-room.js');
 const { handleGame  } = require('./handlers-game.js');
 const { handleAdmin } = require('./handlers-admin.js');
+const { handleAI } = require('./handlers-ai.js');
 const { handleFlappy } = require('./handlers-flappy.js');
 const core = require('./core.js');
 
@@ -46,6 +47,7 @@ function handleMessage(client, msg) {
   try {
     if (handleAuth(client, msg))  return;
     if (handleRoom(client, msg))  return;
+    if (handleAI(client, msg))    return;
     if (handleGame(client, msg))  return;
 if (handleFlappy(client, msg)) return;
     if (handleAdmin(client, msg)) return;

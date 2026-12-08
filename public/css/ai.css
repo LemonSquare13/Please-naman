@@ -1,0 +1,21 @@
+/* AI seat: clickable name + settings modal */
+.ai-seat { cursor: pointer !important; text-decoration: underline dotted; text-underline-offset: 3px; }
+.ai-seat::before { content: "🤖 "; }
+.ai-seat::after { content: " ⚙"; font-size: 0.8em; opacity: 0.8; }
+#aiSettingsModal .modal-content { max-width: 360px; text-align: left; }
+#aiSettingsModal h3 { margin: 0 0 12px; text-align: center; }
+#aiSettingsModal label.ai-lbl { display:block; font-size:0.8rem; color: var(--text-muted); margin: 12px 0 6px; }
+#aiSettingsModal .ai-row { display:flex; gap:8px; align-items:center; }
+#aiSettingsModal input[type=text] {
+  flex:1; min-width:0; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.3); color:#fff; outline:none;
+}
+.ai-levels { display:flex; gap:6px; }
+.ai-levels button {
+  flex:1; padding:9px 4px; border-radius:8px; border:1px solid rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.3); color:#fff; font-weight:600; cursor:pointer;
+}
+.ai-levels button.active { background: var(--gold); color:#000; border-color: var(--gold); }
+.ai-levels button:disabled, #aiSettingsModal input:disabled { opacity:0.5; cursor:not-allowed; }
+#aiStatus { font-size:0.78rem; margin-top:8px; padding:8px 10px; border-radius:8px; background: rgba(0,0,0,0.3); }
+#aiStatus.ok { color:#2ecc71; } #aiStatus.warn { color:#f1c40f; } #aiStatus.off { color: var(--text-muted); }

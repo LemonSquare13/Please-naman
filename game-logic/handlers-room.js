@@ -60,7 +60,9 @@ function handleRoom(client, msg) {
       hostName: p.name,
       inviteCode: core.generateRoomCode(),
       whiteName: p.name, 
-      blackName: enableAI ? 'AI Bot' : null, 
+      blackName: enableAI ? 'AI Bot' : null,
+      ai: { w: null, b: enableAI ? core.newAISeat('AI Bot', 'medium') : null },
+      dualAI: false,
       spectatorNames: [],
       startTime: null,
       restartRequestedBy: null, drawRequestedBy: null, drawRequestedAt: null, drawTimeoutId: null,
@@ -107,13 +109,15 @@ function handleRoom(client, msg) {
 
     const enable = !!msg.state;
     let changed = false;
+    room.ai = room.ai || { w: null, b: null };
 
     if (enable) {
-      if (!room.blackName) { room.blackName = 'AI Bot'; changed = true; }
-      else if (!room.whiteName) { room.whiteName = 'AI Bot'; changed = true; }
+      if (!room.blackName) { core.setAISeat(room, 'b', core.newAISeat(core.uniqueAIName(room, 'AI Bot'), 'medium')); changed = true; }
+      else if (!room.whiteName) { core.setAISeat(room, 'w', core.newAISeat(core.uniqueAIName(room, 'AI Bot'), 'medium')); changed = true; }
     } else {
-      if (room.blackName === 'AI Bot') { room.blackName = null; changed = true; }
-      if (room.whiteName === 'AI Bot') { room.whiteName = null; changed = true; }
+      if (room.ai.w) { core.clearAISeat(room, 'w'); changed = true; }
+      if (room.ai.b) { core.clearAISeat(room, 'b'); changed = true; }
+      room.dualAI = false;
     }
 
     if (changed) {
@@ -127,8 +131,7 @@ function handleRoom(client, msg) {
       ActivityLog.log(`${p.name} toggled AI to ${enable ? 'ON' : 'OFF'}.`, p.name, 'toggle_ai', 'game');
       broadcastRoomState(room.id);
       broadcastRoomsList();
-      
-      if (enable && room.gameStatus === 'playing') core.triggerAIMove(room);
+      if (room.gameStatus === 'playing') core.triggerAIMove(room);
     }
     return true;
   }
@@ -183,15 +186,17 @@ if (room.gameType === 'flappy' || room.gameType === 'skybound') {
     if (p.roomId && p.roomId !== room.id) leaveRoom(p);
 
     if (msg.color === 'w' || msg.color === 'x') {
-      if (room.whiteName && room.whiteName !== p.name && room.whiteName !== 'AI Bot') {
+      if (room.whiteName && room.whiteName !== p.name && !(room.ai && room.ai.w)) {
         sendToSocket(client.socketId, { type: 'error', text: 'Seat is taken' }); return true;
       }
+      if (room.ai && room.ai.w) { room.ai.w = null; room.dualAI = false; }
       room.whiteName = p.name;
       room.spectatorNames = room.spectatorNames.filter(n => n !== p.name);
     } else if (msg.color === 'b' || msg.color === 'o') {
-      if (room.blackName && room.blackName !== p.name && room.blackName !== 'AI Bot') {
+      if (room.blackName && room.blackName !== p.name && !(room.ai && room.ai.b)) {
         sendToSocket(client.socketId, { type: 'error', text: 'Seat is taken' }); return true;
       }
+      if (room.ai && room.ai.b) { room.ai.b = null; room.dualAI = false; }
       room.blackName = p.name;
       room.spectatorNames = room.spectatorNames.filter(n => n !== p.name);
     } else {
@@ -210,6 +215,7 @@ if (room.gameType === 'flappy' || room.gameType === 'skybound') {
     broadcastRoomsList();
     sendToSocket(client.socketId, { type: 'joined_room', room: getRoomDetails(room.id, p.name) });
     broadcastRoomState(room.id);
+    if (room.gameStatus === 'playing') core.triggerAIMove(room);
     return true;
   }
 

@@ -175,8 +175,8 @@ function recordGameResultOnce(room, winnerName) {
   const roomName = room.name;
   const seatW = room.whiteName;
   const seatB = room.blackName;
-  const isBotW = seatW === 'AI Bot';
-  const isBotB = seatB === 'AI Bot';
+  const isBotW = !!(room.ai && room.ai.w);
+  const isBotB = !!(room.ai && room.ai.b);
 
   if (winnerName === 'Draw') {
     if (!seatW || !seatB) return;
@@ -212,78 +212,237 @@ function updateRoomsForRename(oldName, newName) {
 }
 
 // ============================================
-// AI TRIGGER LOGIC
+// AI RUNTIME  (per-seat config: room.ai = { w, b })
+//   seat = { name, level:'easy|medium|hard', online:bool, fallback:null|string, checking:bool }
+//   online=true + fallback=null  -> API AI.   fallback set -> automatically OFFLINE engine.
 // ============================================
-function triggerAIMove(room) {
-  if (!room || room.gameStatus !== 'playing') return;
-  if (room._aiThinking) return;
-  room._aiThinking = true;
+const AIOnline = require('./ai-online.js');
+const AIConf   = require('./ai-config.js');
+const dns      = require('dns');
 
-  setTimeout(() => {
-    room._aiThinking = false;
-    if (!rooms.has(room.id) || room.gameStatus !== 'playing') return;
+const BOARD_GAMES = ['chess', 'tictactoe', 'connect4'];
+const seatKey = c => (c === 'w' ? 'whiteName' : 'blackName');
 
-    if (room.gameType === 'chess') {
-      const aiColor = room.whiteName === 'AI Bot' ? 'w' : (room.blackName === 'AI Bot' ? 'b' : null);
-      if (!aiColor || room.game.turn !== aiColor) return;
+function newAISeat(name, level) {
+  return { name, level: AI.normLevel(level), online: false, fallback: null, checking: false };
+}
+function aiSeat(room, color) { return (room.ai && room.ai[color]) || null; }
+function hasAnyAI(room) { return !!(room.ai && (room.ai.w || room.ai.b)); }
+function seatOnline(seat) { return !!(seat && seat.online && !seat.fallback); }
 
-      const move = AI.getChessBestMove(room.game, aiColor);
-      if (move) {
-        let wasCapture = !!room.game.board[move.to[1]][move.to[0]];
-        room.game.makeMove(move.from, move.to, move.promotion);
-        room.game.lastMove = { from: move.from, to: move.to, wasCapture };
-        room.selection = { w: null, b: null };
-        
-        if (room.game.status === 'checkmate') {
-          room.gameStatus = 'finished';
-          room.winner = room.game.winner === 'w' ? room.whiteName : room.blackName;
-          recordGameResultOnce(room, room.winner);
-        } else if (room.game.status === 'stalemate' || room.game.status === 'draw') {
-          room.gameStatus = 'finished';
-          room.winner = 'Draw';
-          recordGameResultOnce(room, 'Draw');
-        }
-        broadcastRoomState(room.id);
-      }
-    } else if (room.gameType === 'tictactoe') {
-      const aiIsX = room.whiteName === 'AI Bot';
-      const aiIsO = room.blackName === 'AI Bot';
-      if ((!aiIsX && !aiIsO) || room.ttt.winner) return;
-      
-      const currentTurn = room.ttt.turn;
-      if ((currentTurn === 'X' && !aiIsX) || (currentTurn === 'O' && !aiIsO)) return;
+function setAISeat(room, color, seat) {
+  room.ai = room.ai || { w: null, b: null };
+  room.ai[color] = seat;
+  room[seatKey(color)] = seat.name;
+}
+function clearAISeat(room, color) {
+  if (room.ai && room.ai[color]) {
+    room.ai[color] = null;
+    room[seatKey(color)] = null;
+  }
+  if (!hasAnyAI(room)) room.dualAI = false;
+}
+function uniqueAIName(room, base) {
+  const taken = new Set([room.whiteName, room.blackName, ...room.spectatorNames].filter(Boolean).map(n => n.toLowerCase()));
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let i = 2; i < 50; i++) if (!taken.has((base + ' ' + i).toLowerCase())) return base + ' ' + i;
+  return base + ' ' + Date.now() % 1000;
+}
+function publicSeat(seat) {
+  if (!seat) return null;
+  return {
+    name: seat.name, level: seat.level, online: !!seat.online,
+    effectiveOnline: seatOnline(seat), fallback: seat.fallback || null, checking: !!seat.checking
+  };
+}
 
-      const bestMove = AI.getTTTBestMove(room.ttt.board, currentTurn);
-      if (bestMove !== -1) {
-        room.ttt.board[bestMove] = currentTurn;
-        const winObj = checkTicTacToeWinner(room.ttt.board);
-        if (winObj) {
-          room.ttt.winner = winObj.winner;
-          room.ttt.winningLine = winObj.line;
-          room.gameStatus = 'finished';
-          room.winner = winObj.winner === 'X' ? room.whiteName : (winObj.winner === 'O' ? room.blackName : 'Draw');
-          recordGameResultOnce(room, room.winner);
-        } else {
-          room.ttt.turn = currentTurn === 'X' ? 'O' : 'X';
-        }
-        broadcastRoomState(room.id);
-      }
-    } else if (room.gameType === 'connect4') {
-      const aiIsR = room.whiteName === 'AI Bot';
-      const aiIsY = room.blackName === 'AI Bot';
-      if ((!aiIsR && !aiIsY) || room.c4.winner) return;
+function turnColor(room) {
+  if (room.gameType === 'chess') return room.game.turn;
+  if (room.gameType === 'tictactoe') return room.ttt.turn === 'X' ? 'w' : 'b';
+  return room.c4.turn === 'R' ? 'w' : 'b';
+}
+function moveCount(room) {
+  if (room.gameType === 'chess') return room.game.history.length;
+  if (room.gameType === 'tictactoe') return room.ttt.board.filter(Boolean).length;
+  return room.c4.moves.length;
+}
+function snapshot(room) { return room.gameType + ':' + moveCount(room) + ':' + turnColor(room); }
 
-      const turn = room.c4.turn;
-      if ((turn === 'R' && !aiIsR) || (turn === 'Y' && !aiIsY)) return;
+function roomHasHumans(room) {
+  const names = new Set([room.whiteName, room.blackName, ...room.spectatorNames].filter(Boolean));
+  for (const p of players.values()) if (p.isOnline !== false && names.has(p.name) && !isAIName(room, p.name)) return true;
+  return false;
+}
+function isAIName(room, name) {
+  return !!((room.ai && room.ai.w && room.whiteName === name && room.ai.w.name === name) ||
+            (room.ai && room.ai.b && room.blackName === name && room.ai.b.name === name));
+}
 
-      const col = C4.getBestMove(room.c4.board, turn, 6);
-      if (col !== -1) {
-        C4.applyMove(room.c4, col, turn);
-        finishC4IfOver(room);
-        broadcastRoomState(room.id);
-      }
+function roomMembers(room) {
+  return [room.whiteName, room.blackName, ...room.spectatorNames].filter(Boolean);
+}
+function sendToRoom(room, payload) {
+  const names = roomMembers(room);
+  for (const [sId, pl] of players.entries()) if (names.includes(pl.name)) sendToSocket(sId, payload);
+}
+function logChat(room, line) {
+  room._chatLog = room._chatLog || [];
+  room._chatLog.push(line);
+  if (room._chatLog.length > 20) room._chatLog.shift();
+}
+function aiSay(room, seat, text) {
+  text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!text) return;
+  logChat(room, `${seat.name}: ${text}`);
+  sendToRoom(room, { type: 'chat', sender: seat.name, text });
+}
+
+const FALLBACK_TEXT = {
+  nokey: 'walang API key', network: 'walang connection sa internet / API',
+  quota: 'naabot ang API limit', auth: 'tinanggihan ng API ang key/model', api: 'nag-error ang API'
+};
+function applyFallback(room, seat, kind, detail) {
+  if (!seat || seat.fallback) return;
+  seat.fallback = (FALLBACK_TEXT[kind] || FALLBACK_TEXT.api) + (detail ? ' [' + detail + ']' : '');
+  sendToRoom(room, { type: 'system', text: `🤖 ${seat.name}: ${seat.fallback} — balik sa OFFLINE mode.` });
+  ActivityLog.log(`AI "${seat.name}" auto-switched to OFFLINE in "${room.name}" (${kind}).`, 'system', 'ai_fallback', 'game');
+  broadcastRoomState(room.id);
+}
+function onlineFailure(room, seat, e) {
+  const kind = (e && e.kind) || 'network';
+  console.warn(`[AI] ${seat.name} online failed (${kind}): ${e && e.message}`);
+  if (kind === 'invalid' || kind === 'empty') return;   // just this move -> offline engine
+  applyFallback(room, seat, kind, e && e.message);
+}
+
+// ---- offline move per game ----
+function offlineMove(room, color, seat) {
+  if (room.gameType === 'chess') return AI.getChessBestMove(room.game, color, seat.level);
+  if (room.gameType === 'tictactoe') {
+    const i = AI.getTTTBestMove(room.ttt.board, room.ttt.turn, seat.level);
+    return i === -1 ? null : i;
+  }
+  const c = AI.getC4Move(room.c4.board, room.c4.turn, seat.level);
+  return c === -1 ? null : c;
+}
+
+function applyAIMove(room, move) {
+  if (room.gameType === 'chess') {
+    const wasCapture = !!room.game.board[move.to[1]][move.to[0]];
+    room.game.makeMove(move.from, move.to, move.promotion);
+    room.game.lastMove = { from: move.from, to: move.to, wasCapture };
+    room.selection = { w: null, b: null };
+    if (room.game.status === 'checkmate') {
+      room.gameStatus = 'finished';
+      room.winner = room.game.winner === 'w' ? room.whiteName : room.blackName;
+      recordGameResultOnce(room, room.winner);
+    } else if (room.game.status === 'stalemate' || room.game.status === 'draw') {
+      room.gameStatus = 'finished'; room.winner = 'Draw'; recordGameResultOnce(room, 'Draw');
     }
-  }, 1000);
+  } else if (room.gameType === 'tictactoe') {
+    const t = room.ttt.turn;
+    room.ttt.board[move] = t;
+    const w = checkTicTacToeWinner(room.ttt.board);
+    if (w) {
+      room.ttt.winner = w.winner; room.ttt.winningLine = w.line;
+      room.gameStatus = 'finished';
+      room.winner = w.winner === 'X' ? room.whiteName : (w.winner === 'O' ? room.blackName : 'Draw');
+      recordGameResultOnce(room, room.winner);
+    } else room.ttt.turn = t === 'X' ? 'O' : 'X';
+  } else {
+    C4.applyMove(room.c4, move, room.c4.turn);
+    finishC4IfOver(room);
+  }
+  broadcastRoomState(room.id);
+  if (room.gameStatus === 'finished') broadcastRoomsList();
+}
+
+async function runAIMove(room) {
+  if (!rooms.has(room.id) || room.gameStatus !== 'playing') return 'none';
+  const color = turnColor(room);
+  const seat = aiSeat(room, color);
+  if (!seat) return 'none';
+  const snap = snapshot(room);
+
+  let move = null, chat = '';
+  if (seatOnline(seat)) {
+    try { const r = await AIOnline.chooseMove(room, color, seat); move = r.move; chat = r.chat; }
+    catch (e) { onlineFailure(room, seat, e); }
+  }
+  if (!rooms.has(room.id) || room.gameStatus !== 'playing') return 'none';
+  if (snapshot(room) !== snap || aiSeat(room, color) !== seat) return 'stale';
+
+  if (move === null || move === undefined) move = offlineMove(room, color, seat);
+  if (move === null || move === undefined) return 'none';
+  applyAIMove(room, move);
+  if (chat && seatOnline(seat)) aiSay(room, seat, chat);
+  return 'moved';
+}
+
+function triggerAIMove(room) {
+  if (!room || !BOARD_GAMES.includes(room.gameType) || room.gameStatus !== 'playing') return;
+  if (room._aiThinking || !hasAnyAI(room)) return;
+  if (!aiSeat(room, turnColor(room))) return;
+  if (!roomHasHumans(room)) return;           // nobody watching -> don't burn CPU / API calls
+  room._aiThinking = true;
+  const delay = (room.ai.w && room.ai.b) ? 1200 : 900;
+  setTimeout(async () => {
+    let result = 'none';
+    try { result = await runAIMove(room); }
+    catch (e) { console.error('[AI] move failed:', e && e.message); }
+    room._aiThinking = false;
+    if ((result === 'moved' || result === 'stale') && rooms.has(room.id)) triggerAIMove(room);
+  }, delay);
+}
+
+/** Human chat in a room -> online AI may answer. */
+function onRoomChat(room, sender, text) {
+  logChat(room, `${sender}: ${String(text).slice(0, 200)}`);
+  if (!room.ai) return;
+  const seats = ['w', 'b'].map(c => aiSeat(room, c)).filter(seatOnline);
+  if (!seats.length) return;
+  const cooldown = AIConf.get().chatCooldownMs || 4000;
+  if (Date.now() - (room._aiChatAt || 0) < cooldown) return;
+
+  const humansSeated = [room.whiteName, room.blackName].filter(n => n && !isAIName(room, n)).length;
+  const mentioned = seats.find(s => String(text).toLowerCase().includes(s.name.toLowerCase()));
+  if (!mentioned && humansSeated > 1) return;   // humans talking to each other
+  const seat = mentioned || seats[Math.floor(Math.random() * seats.length)];
+
+  room._aiChatAt = Date.now();
+  AIOnline.chatReply(room, seat, sender, text, room._chatLog).then(reply => {
+    if (reply && rooms.has(room.id) && seatOnline(seat) && hasAnyAI(room)) aiSay(room, seat, reply);
+  }).catch(e => onlineFailure(room, seat, e));
+}
+
+/** Connectivity watchdog: if the internet drops, online AIs go offline right away. */
+function startAIWatchdog() {
+  const t = setInterval(() => {
+    let anyOnline = false;
+    for (const r of rooms.values()) if (BOARD_GAMES.includes(r.gameType) && ['w', 'b'].some(c => seatOnline(aiSeat(r, c)))) anyOnline = true;
+    if (!anyOnline) return;
+    dns.promises.lookup('generativelanguage.googleapis.com').catch(() => {
+      for (const r of rooms.values()) for (const c of ['w', 'b']) {
+        const s = aiSeat(r, c);
+        if (seatOnline(s)) applyFallback(r, s, 'network');
+      }
+    });
+  }, 15000);
+  if (t.unref) t.unref();
+}
+startAIWatchdog();
+
+/** Reset the board of a room (keeps seats). */
+function resetBoard(room) {
+  if (room.gameType === 'chess') { room.game = new Chess(); room.selection = { w: null, b: null }; }
+  else if (room.gameType === 'connect4') room.c4 = C4.newState();
+  else room.ttt = { board: Array(9).fill(null), turn: 'X', winner: null, winningLine: null };
+  clearDrawOffer(room);
+  room.undoRequestedBy = null; room.restartRequestedBy = null;
+  room.winner = null; room.resultRecorded = false;
+  const full = !!(room.whiteName && room.blackName);
+  room.gameStatus = full ? 'playing' : 'waiting';
+  room.startTime = full ? Date.now() : null;
 }
 
 // ============================================
@@ -488,7 +647,10 @@ function getRoomDetails(roomId, viewerName) {
     undoRequestedBy: r.undoRequestedBy || null,
     selection: r.selection || { w: null, b: null }, gameStatus: r.gameStatus, winner: r.winner,
     showIndicatorsWhite: r.showIndicatorsWhite !== false,
-    showIndicatorsBlack: r.showIndicatorsBlack !== false
+    showIndicatorsBlack: r.showIndicatorsBlack !== false,
+    ai: { w: publicSeat(r.ai && r.ai.w), b: publicSeat(r.ai && r.ai.b) },
+    dualAI: !!r.dualAI,
+    aiKeyConfigured: AIConf.hasKey()
   };
   if (r.gameType === 'chess') {
     const isViewersTurn =
@@ -678,7 +840,9 @@ module.exports = {
   scheduleDisconnectForfeit, cancelDisconnectForfeit,
   checkRateLimit, resetRateLimit,
   generateRoomCode, clearDrawOffer,
-  triggerAIMove, // <-- TRIGGER EXPORTED
+  triggerAIMove, onRoomChat, resetBoard,
+  newAISeat, aiSeat, hasAnyAI, setAISeat, clearAISeat, uniqueAIName, publicSeat, seatOnline,
+  applyFallback, onlineFailure, sendToRoom, AIOnline, BOARD_GAMES,
   getRoomsList, getDetailedUsersList, getLiteUsersList, getUserProfileDetails, getRoomDetails,
   broadcastRoomsList, broadcastRoomState, broadcastUsersList,
   leaveRoom

@@ -130,6 +130,7 @@ if (gameType === 'skybound') {
     }
     
     if (window.updateModMenuUI) window.updateModMenuUI(room, S.currentUser);
+    if (window.AIUI) window.AIUI.sync(room);
 
   // ⬇️ AFTER — include skybound
 if (room.gameType === 'flappy' || room.gameType === 'skybound') {
@@ -167,9 +168,7 @@ if (hostAIToggleContainer && hostAIToggle) {
   if (isHost) {
     hostAIToggleContainer.style.display = 'flex';
     // TAMANG CHECK: room.white.name at room.black.name ang gamit
-    const isAiWhite = room.white && room.white.name === 'AI Bot';
-    const isAiBlack = room.black && room.black.name === 'AI Bot';
-    const aiActive = isAiWhite || isAiBlack;
+    const aiActive = !!(room.ai && (room.ai.w || room.ai.b));
     hostAIToggle.classList.toggle('active', aiActive);
   } else {
     hostAIToggleContainer.style.display = 'none';
@@ -247,9 +246,7 @@ if (hostAIToggleContainerTtt && hostAIToggleTtt) {
   if (isHost) {
     hostAIToggleContainerTtt.style.display = 'flex';
     // TAMANG CHECK: room.white.name at room.black.name ang gamit
-    const isAiWhite = room.white && room.white.name === 'AI Bot';
-    const isAiBlack = room.black && room.black.name === 'AI Bot';
-    const aiActive = isAiWhite || isAiBlack;
+    const aiActive = !!(room.ai && (room.ai.w || room.ai.b));
     hostAIToggleTtt.classList.toggle('active', aiActive);
   } else {
     hostAIToggleContainerTtt.style.display = 'none';
@@ -291,7 +288,7 @@ if (hostAIToggleContainerTtt && hostAIToggleTtt) {
     if (aiBox && aiToggle) {
       if (isHost) {
         aiBox.style.display = 'flex';
-        const aiActive = (room.white && room.white.name === 'AI Bot') || (room.black && room.black.name === 'AI Bot');
+        const aiActive = !!(room.ai && (room.ai.w || room.ai.b));
         aiToggle.classList.toggle('active', !!aiActive);
       } else {
         aiBox.style.display = 'none';
